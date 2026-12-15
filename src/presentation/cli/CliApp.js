@@ -5,8 +5,10 @@ import { CommandRegistry } from './CommandRegistry.js';
 import { ApiClient } from './ApiClient.js';
 
 export class CliApp {
-  constructor(api = new ApiClient()) {
+  constructor(api = new ApiClient(), fileReader = (filePath) => fs.readFileSync(path.resolve(filePath), 'utf8')) {
     this.api = api;
+    // Se inyecta el lector de archivos para cumplir DIP y facilitar pruebas unitarias sin I/O real.
+    this.fileReader = fileReader;
     this.registry = new CommandRegistry();
     this._registerCommands();
   }
@@ -428,9 +430,12 @@ export class CliApp {
       name: 'eval',
       execute: async (flags) => {
         const tabId = parseInt(flags.tab, 10);
-        const code = flags.code;
+        let code = flags.code;
+        if (!code && typeof flags.file === 'string' && flags.file.trim()) {
+          code = this.fileReader(flags.file);
+        }
         if (!tabId || !code) {
-          console.error('❌ Faltan argumentos: --tab <id> --code "<javascript>"');
+          console.error('❌ Faltan argumentos: --tab <id> (--code "<javascript>" | --file <ruta>)');
           process.exit(1);
         }
         const res = await this.api.runAction('eval_js', { tabId, code }, flags.profile);
@@ -525,7 +530,7 @@ Comandos disponibles:
   node server/cli.js screenshot --tab <id> [--profile <nombre>]
       Captura la pantalla actual y la guarda en la carpeta 'screenshots/'.
 
-  node server/cli.js eval --tab <id> --code "<js>" [--profile <nombre>]
+  node server/cli.js eval --tab <id> (--code "<js>" | --file <ruta>) [--profile <nombre>]
       Ejecuta JavaScript directamente en la pestaña (vía CDP Runtime.evaluate).
 
   node server/cli.js dialog --tab <id> [--accept true|false] [--text <prompt>] [--profile <nombre>]
