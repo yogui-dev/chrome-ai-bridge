@@ -586,7 +586,22 @@ async function clickElement({ tabId, selector, textToMatch, timeout = 5000 }) {
             const style = window.getComputedStyle(el);
             return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
           });
-          if (visible.length > 0) return visible[visible.length - 1];
+          if (visible.length > 0) {
+            if (queryText) {
+              const q = queryText.toLowerCase();
+              const interactiveTags = new Set(['BUTTON', 'A', 'INPUT', 'LABEL', 'YTCP-BUTTON', 'TP-YT-PAPER-BUTTON', 'YTCP-ICON-BUTTON']);
+              const score = (el) => {
+                const content = (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().toLowerCase();
+                const isExact = content === q ? 1 : 0;
+                const isInteractive = interactiveTags.has(el.tagName) || ['button', 'radio', 'menuitem', 'option'].includes(el.getAttribute('role')) ? 1 : 0;
+                const hasMatchingChild = visible.some(other => other !== el && el.contains(other));
+                return (hasMatchingChild ? 0 : 1000) + (isExact * 100) + (isInteractive * 10) - Math.min(content.length, 500) / 1000;
+              };
+              const sorted = [...visible].sort((a, b) => score(b) - score(a));
+              return sorted[0];
+            }
+            return visible[visible.length - 1];
+          }
         }
 
         return all[all.length - 1];
@@ -748,7 +763,22 @@ async function typeElement({ tabId, selector, text, clearFirst = true, timeout =
             const style = window.getComputedStyle(el);
             return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
           });
-          if (visible.length > 0) return visible[visible.length - 1];
+          if (visible.length > 0) {
+            if (queryText) {
+              const q = queryText.toLowerCase();
+              const interactiveTags = new Set(['BUTTON', 'A', 'INPUT', 'LABEL', 'YTCP-BUTTON', 'TP-YT-PAPER-BUTTON', 'YTCP-ICON-BUTTON']);
+              const score = (el) => {
+                const content = (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().toLowerCase();
+                const isExact = content === q ? 1 : 0;
+                const isInteractive = interactiveTags.has(el.tagName) || ['button', 'radio', 'menuitem', 'option'].includes(el.getAttribute('role')) ? 1 : 0;
+                const hasMatchingChild = visible.some(other => other !== el && el.contains(other));
+                return (hasMatchingChild ? 0 : 1000) + (isExact * 100) + (isInteractive * 10) - Math.min(content.length, 500) / 1000;
+              };
+              const sorted = [...visible].sort((a, b) => score(b) - score(a));
+              return sorted[0];
+            }
+            return visible[visible.length - 1];
+          }
         }
 
         return all[all.length - 1];
@@ -1098,7 +1128,22 @@ async function waitForElement({ tabId, selector = null, textToMatch = null, time
             const style = window.getComputedStyle(el);
             return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
           });
-          if (visible.length > 0) return visible[visible.length - 1];
+          if (visible.length > 0) {
+            if (queryText) {
+              const q = queryText.toLowerCase();
+              const interactiveTags = new Set(['BUTTON', 'A', 'INPUT', 'LABEL', 'YTCP-BUTTON', 'TP-YT-PAPER-BUTTON', 'YTCP-ICON-BUTTON']);
+              const score = (el) => {
+                const content = (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().toLowerCase();
+                const isExact = content === q ? 1 : 0;
+                const isInteractive = interactiveTags.has(el.tagName) || ['button', 'radio', 'menuitem', 'option'].includes(el.getAttribute('role')) ? 1 : 0;
+                const hasMatchingChild = visible.some(other => other !== el && el.contains(other));
+                return (hasMatchingChild ? 0 : 1000) + (isExact * 100) + (isInteractive * 10) - Math.min(content.length, 500) / 1000;
+              };
+              const sorted = [...visible].sort((a, b) => score(b) - score(a));
+              return sorted[0];
+            }
+            return visible[visible.length - 1];
+          }
         }
 
         return all[all.length - 1];

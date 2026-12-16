@@ -7,6 +7,7 @@ import { WsExtensionTransport } from '../transport/WsExtensionTransport.js';
 import { ActionRegistry } from '../../application/actions/ActionRegistry.js';
 import { GenericActionHandler } from '../../application/actions/GenericActionHandler.js';
 import { CreateTabActionHandler } from '../../application/actions/CreateTabActionHandler.js';
+import { ListAllTabsActionHandler } from '../../application/actions/ListAllTabsActionHandler.js';
 import { ScreenshotActionHandler } from '../../application/actions/ScreenshotActionHandler.js';
 import { ExecuteActionUseCase } from '../../application/use-cases/ExecuteActionUseCase.js';
 import { RegisterProfileUseCase } from '../../application/use-cases/RegisterProfileUseCase.js';
@@ -29,6 +30,7 @@ export class Container {
     // Action Registry (OCP — register specialized handlers first, generic last as default)
     this.actionRegistry = options.actionRegistry || new ActionRegistry();
     this.actionRegistry.register(new CreateTabActionHandler(this.profileRegistry, this.transport));
+    this.actionRegistry.register(new ListAllTabsActionHandler(this.profileRegistry, this.transport));
     this.actionRegistry.register(new ScreenshotActionHandler(this.fileStorage, this.transport));
     this.actionRegistry.setDefaultHandler(new GenericActionHandler(this.transport));
 
